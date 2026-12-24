@@ -6,6 +6,8 @@ import com.catalog.auth.dto.AuthResponse;
 import com.catalog.auth.dto.LoginRequest;
 import com.catalog.auth.dto.RegisterRequest;
 import com.catalog.common.cqrs.CommandBus;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,6 +23,7 @@ import java.util.concurrent.CompletableFuture;
  */
 @RestController
 @RequestMapping("/api/auth")
+@Tag(name = "Authentication", description = "User registration and login endpoints returning JWT tokens")
 public class AuthController {
 
     private final CommandBus commandBus;
@@ -30,6 +33,7 @@ public class AuthController {
     }
 
     @PostMapping("/register")
+    @Operation(summary = "Register a new user", description = "Creates a user account and returns a JWT access token")
     public CompletableFuture<ResponseEntity<AuthResponse>> register(@Valid @RequestBody RegisterRequest request) {
         RegisterUserCommand command = new RegisterUserCommand(
                 request.username(),
@@ -41,6 +45,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
+    @Operation(summary = "Login user", description = "Authenticates by username or email and returns a JWT access token")
     public CompletableFuture<ResponseEntity<AuthResponse>> login(@Valid @RequestBody LoginRequest request) {
         LoginUserCommand command = new LoginUserCommand(
                 request.usernameOrEmail(),
