@@ -35,14 +35,14 @@ class ProductApiIntegrationTest {
         AsyncMvc.perform(mvc, post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"username":"citra","email":"citra@example.com","password":"secret123"}
+                                {"username":"citra","email":"citra@example.com","password":"Secret@123"}
                                 """))
                 .andExpect(status().isCreated());
 
         String loginRes = AsyncMvc.perform(mvc, post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"usernameOrEmail":"citra@example.com","password":"secret123"}
+                                {"usernameOrEmail":"citra@example.com","password":"Secret@123"}
                                 """))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();

@@ -7,6 +7,8 @@ import { Banner, InputField } from './FormControls';
 
 type AuthMode = 'login' | 'register';
 
+const PASSWORD_RULE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d\s])\S{8,100}$/;
+
 export default function AuthPage() {
   const { login, register } = useAuth();
   const [mode, setMode] = useState<AuthMode>('login');
@@ -27,9 +29,17 @@ export default function AuthPage() {
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    setBusy(true);
     setErrorMessage('');
     setFieldErrors({});
+
+    if (mode === 'register' && !PASSWORD_RULE.test(values.password)) {
+      setFieldErrors({
+        password: 'Min. 8 chars with uppercase, lowercase, number, special character, and no spaces',
+      });
+      return;
+    }
+
+    setBusy(true);
     try {
       if (mode === 'login') {
         await login({ usernameOrEmail: values.usernameOrEmail, password: values.password });
@@ -117,6 +127,11 @@ export default function AuthPage() {
               error={fieldErrors.password}
               autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
             />
+            {mode === 'register' && (
+              <p className="text-xs text-slate-500">
+                Use 8–100 characters with uppercase, lowercase, number, special character, and no spaces.
+              </p>
+            )}
 
             <button
               type="submit"

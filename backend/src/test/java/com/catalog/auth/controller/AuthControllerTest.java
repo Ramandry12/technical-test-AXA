@@ -59,7 +59,7 @@ class AuthControllerTest {
         doReturn(CompletableFuture.completedFuture(sampleAuth()))
                 .when(commands).dispatch(any(RegisterUserCommand.class));
 
-        RegisterRequest body = new RegisterRequest("budi", "budi@example.com", "pass1234");
+        RegisterRequest body = new RegisterRequest("budi", "budi@example.com", "Pass@1234");
         AsyncMvc.perform(mvc, post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(body)))
@@ -83,11 +83,23 @@ class AuthControllerTest {
     }
 
     @Test
+    void registerWeakPasswordReturnsBadRequest() throws Exception {
+        RegisterRequest body = new RegisterRequest("budi", "budi@example.com", "password123");
+        mvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(body)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.validationErrors.password").exists());
+
+        verifyNoInteractions(commands);
+    }
+
+    @Test
     void registerDuplicateReturnsConflict() throws Exception {
         doReturn(CompletableFuture.failedFuture(new DuplicateResourceException("Username already exists")))
                 .when(commands).dispatch(any(RegisterUserCommand.class));
 
-        RegisterRequest body = new RegisterRequest("budi", "budi@example.com", "pass1234");
+        RegisterRequest body = new RegisterRequest("budi", "budi@example.com", "Pass@1234");
         AsyncMvc.perform(mvc, post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(body)))
@@ -99,7 +111,7 @@ class AuthControllerTest {
         doReturn(CompletableFuture.completedFuture(sampleAuth()))
                 .when(commands).dispatch(any(LoginUserCommand.class));
 
-        LoginRequest body = new LoginRequest("budi", "pass1234");
+        LoginRequest body = new LoginRequest("budi", "Pass@1234");
         AsyncMvc.perform(mvc, post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(body)))
