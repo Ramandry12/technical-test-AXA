@@ -74,7 +74,7 @@ backend/src/main/java/com/catalog
 
 1. Clone this repository and enter the project directory:
    ```bash
-   git clone <your-repo-url> && cd <repo-folder>
+   git clone https://github.com/Ramandry12/technical-test-AXA.git && cd technical-test-AXA
    ```
 2. Build and start all services:
    ```bash
@@ -158,6 +158,6 @@ Example error response format:
 - **Caching:** Redis is used in Docker (`spring.cache.type=redis`). Automated tests use an in-memory cache (`spring.cache.type=simple`). Product list responses are wrapped in a non-final DTO (`ProductListResponse`) for safe typed JSON serialization in Redis.
 - **Authorization:** Any authenticated user (`ROLE_USER`) can manage products. Method-level security is enabled so role-based rules can be added easily via `@PreAuthorize`.
 - **Database Schema:** Managed with **Flyway** (`V1__init_schema.sql`). `V2__seed_sample_products.sql` inserts 5 sample products so the UI is immediately usable after first launch.
-- **Validation:** `name` is required (2–150 chars), `description` is optional (max 1000 chars), `price` is required (`> 0`, max 2 decimals). `createdAt` is assigned automatically by the server and is immutable.
+- **Validation:** `name` is required (2–150 chars), `description` is optional (max 1000 chars), `price` is required (`> 0`, max 2 decimals). `createdAt` is assigned automatically by the server and is immutable. Passwords must be 8–100 chars with uppercase, lowercase, number, special character, and no spaces.
 - **Configuration & Secrets:** Spring Boot uses `application.properties`. See `.env.example` for all environment variables — always override `JWT_SECRET` (≥ 32 characters) in production.
 - **Frontend Serving:** Built with **Bun** and served via **Nginx**, which proxies `/api/` to `http://backend:8080/api/` inside Docker Compose to avoid CORS issues.
